@@ -3,38 +3,472 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>The Garden of Anhaaaaydrous</title>
+    <title>For Anhaaaaydrous</title>
     <style>
-        /* --- LEGENDARY CSS ARCHITECTURE --- */
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=Montserrat:wght@200;400&display=swap');
+        /* --- THE AESTHETIC OF ETERNITY --- */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lato:wght@300;400&display=swap');
 
         :root {
-            --bg-void: #050208;
-            --heart-color: #e31b6d;
-            --petal-color: #ffb7b2;
-            --accent-gold: #ffd700;
-            --text-main: #f0f0f0;
-            --glass: rgba(255, 255, 255, 0.03);
-            --glass-border: rgba(255, 255, 255, 0.1);
+            --void-bg: #030005;
+            --star-color: #ffffff;
+            --love-accent: #ff4d6d; /* A deep, bleeding heart red */
+            --connection-line: rgba(255, 255, 255, 0.05);
+            --text-glow: 0 0 20px rgba(255, 77, 109, 0.6);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            background-color: var(--bg-void);
-            color: var(--text-main);
-            font-family: 'Montserrat', sans-serif;
-            overflow: hidden;
+            background-color: var(--void-bg);
+            color: white;
+            font-family: 'Lato', sans-serif;
+            overflow: hidden; /* The universe is contained here */
             height: 100vh;
             width: 100vw;
-            cursor: crosshair; /* Artistic feel */
+            cursor: move; /* Indicates interactivity */
         }
 
-        /* --- THE CANVAS LAYERS --- */
-        #cosmos-canvas {
+        /* The Canvas is the Engine */
+        canvas {
             position: fixed;
             top: 0; left: 0;
-            z-index: 0;
+            z-index: 1;
+        }
+
+        /* --- UI OVERLAYS --- */
+        #interface {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 10;
+            pointer-events: none; /* Let clicks pass to canvas */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+        }
+
+        header {
+            text-align: center;
+            opacity: 0;
+            animation: fadeInSlow 3s forwards 1s;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+        }
+
+        .instruction-hint {
+            position: absolute;
+            bottom: 50px;
+            width: 100%;
+            text-align: center;
+            left: 0;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            opacity: 0;
+            color: rgba(255,255,255,0.3);
+            animation: pulseHint 4s infinite;
+        }
+
+        /* The "Active" Memory Overlay */
+        #active-memory {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+            width: 80%;
+            max-width: 600px;
+            mix-blend-mode: difference;
+        }
+
+        #active-memory h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: var(--text-glow);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        #active-memory p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease 0.1s;
+        }
+
+        /* Classes to trigger visibility */
+        .visible h2, .visible p {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeInSlow { to { opacity: 1; } }
+        @keyframes pulseHint {
+            0%, 100% { opacity: 0; transform: translateY(10px); }
+            50% { opacity: 0.5; transform: translateY(0); }
+        }
+
+        /* Cinematic Grain Overlay */
+        .noise {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.05;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScyMDAlJyBoZWlnaHQ9JzIwMCUnPjxmaWx0ZXIgaWQ9J24nPjxmZVR1cmJ1bGVuY2UgdHlwZT0nZnJhY3RhbE5vaXNlJyBiYXNlRnJlcXVlbmN5PScwLjYnIHN0aXRjaFRpbGVzPSdzdGl0Y2gnLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjbiknIG9wYWNpdHk9JzAuNScvPjwvc3ZnPg==');
+        }
+    </style>
+</head>
+<body>
+
+    <div class="noise"></div>
+    <canvas id="world"></canvas>
+
+    <div id="interface">
+        <header>
+            <h1>Anhaaaaydrous</h1>
+        </header>
+        <div id="active-memory">
+            <h2 id="mem-title"></h2>
+            <p id="mem-desc"></p>
+        </div>
+        <div class="instruction-hint">DRAG TO ROTATE OUR UNIVERSE</div>
+    </div>
+
+    <script>
+        /**
+         * -----------------------------------------------------------
+         * CONFIGURATION ZONE: HALF MANUSH, EDIT THIS PART ONLY
+         * -----------------------------------------------------------
+         * This is the "Soul" of the code. Replace these lines with
+         * your actual memories. The 'date' is optional but looks cool.
+         */
+        const MEMORIES = [
+    {
+        title: "3:04 PM",
+        text: "March 11, 2025. Time paused. The universe held its breath. And you said yes. Everything before this became a prologue."
+    },
+    {
+        title: "Before We Met",
+        text: "You noticed me before I noticed myself. In that English club room, without a word, you already saw something in me."
+    },
+    {
+        title: "April 1st",
+        text: "The first time reality caught up with destiny. You in front of me. No screen. No distance. Just us."
+    },
+    {
+        title: "Your Smile",
+        text: "That quiet, dangerous smile — the kind that doesn’t ask for attention, yet steals my entire focus."
+    },
+    {
+        title: "KitKat Moments",
+        text: "Somehow even a small KitKat became a memory. Proof that happiness doesn’t need size — it just needs you."
+    },
+    {
+        title: "Green, Black & Deep Blue",
+        text: "Colors never meant much to me before. Now green, black, and deep blue carry your presence wherever I look."
+    },
+    {
+        title: "Roses",
+        text: "You love roses. Maybe that’s why my love learned how to bloom carefully — with thorns and all."
+    },
+    {
+        title: "The Names You Gave Me",
+        text: "Half Manush. Ulta Manush. Bandor Half Manush. Every name a tease, every tease a quiet form of love."
+    },
+    {
+        title: "Safe With You",
+        text: "You once told me you met many people, but none like me. I never told you — I felt the same."
+    },
+    {
+        title: "Eternal Us",
+        text: "This isn’t a phase. This isn’t a moment. This is a lifetime quietly beginning inside a spinning universe."
+    }
+];
+        
+        // -----------------------------------------------------------
+        // SYSTEM CORE: THE CHRONOSPHERE ENGINE (Do not touch below)
+        // -----------------------------------------------------------
+
+        const canvas = document.getElementById('world');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let points = [];
+        let stars = [];
+        
+        // Sphere Settings
+        const GLOBE_RADIUS = 250; // Size of the memory sphere
+        const GLOBE_CENTER_Z = -GLOBE_RADIUS; // Z-depth
+        const PROJECTION_CENTER_X = () => width / 2;
+        const PROJECTION_CENTER_Y = () => height / 2;
+        const FIELD_OF_VIEW = 800;
+        
+        // Interaction State
+        let rotation = { x: 0, y: 0 }; // Current rotation
+        let targetRotation = { x: 0, y: 0 }; // Where we want to rotate (smoothing)
+        let isDragging = false;
+        let lastMouse = { x: 0, y: 0 };
+        
+        // DOM Elements for text
+        const uiTitle = document.getElementById('mem-title');
+        const uiDesc = document.getElementById('mem-desc');
+        const uiContainer = document.getElementById('active-memory');
+
+        class Point3D {
+            constructor(x, y, z, data) {
+                this.x = x;
+                this.y = y;
+                this.z = z;
+                this.data = data; // The text content
+                
+                // 2D Projection coordinates
+                this.xProjected = 0;
+                this.yProjected = 0;
+                this.scaleProjected = 0;
+                
+                this.alpha = 0; // Visibility based on Z-depth
+            }
+
+            // Standard 3D Rotation Matrix Math
+            rotateX(angle) {
+                const cos = Math.cos(angle);
+                const sin = Math.sin(angle);
+                const y = this.y * cos - this.z * sin;
+                const z = this.z * cos + this.y * sin;
+                this.y = y;
+                this.z = z;
+            }
+
+            rotateY(angle) {
+                const cos = Math.cos(angle);
+                const sin = Math.sin(angle);
+                const x = this.x * cos - this.z * sin;
+                const z = this.z * cos + this.x * sin;
+                this.x = x;
+                this.z = z;
+            }
+
+            project() {
+                // Perspective projection formula
+                this.scaleProjected = FIELD_OF_VIEW / (FIELD_OF_VIEW + this.z + GLOBE_RADIUS + 200);
+                this.xProjected = (this.x * this.scaleProjected) + PROJECTION_CENTER_X();
+                this.yProjected = (this.y * this.scaleProjected) + PROJECTION_CENTER_Y();
+                
+                // Calculate opacity: High opacity if in front (negative Z), low if behind
+                // We want points "closest" to viewer to be most visible
+                let zNorm = (this.z + GLOBE_RADIUS) / (GLOBE_RADIUS * 2);
+                this.alpha = 1 - zNorm; 
+                // Clamp alpha
+                if(this.alpha < 0) this.alpha = 0;
+            }
+
+            draw() {
+                // If it's behind the sphere (far away), fade it out heavily
+                if (this.alpha < 0.1) return;
+
+                ctx.globalAlpha = this.alpha;
+                
+                // Draw the connection node
+                ctx.beginPath();
+                ctx.arc(this.xProjected, this.yProjected, 3 * this.scaleProjected, 0, Math.PI * 2);
+                ctx.fillStyle = this.data ? '#ff4d6d' : '#ffffff'; // Pink for memories, white for filler
+                ctx.fill();
+
+                // Glowing effect for memories
+                if (this.data) {
+                    ctx.shadowBlur = 20 * this.alpha;
+                    ctx.shadowColor = '#ff4d6d';
+                    ctx.fill();
+                    ctx.shadowBlur = 0; // Reset
+                }
+            }
+        }
+
+        // --- INITIALIZATION ---
+
+        function init() {
+            // Resize handler
+            window.addEventListener('resize', onResize);
+            onResize();
+
+            // Create Memories on the Sphere (Fibonacci Sphere Algorithm for even distribution)
+            const count = MEMORIES.length;
+            const phi = Math.PI * (3 - Math.sqrt(5)); // Golden angle
+
+            for (let i = 0; i < count; i++) {
+                const y = 1 - (i / (count - 1)) * 2; // y goes from 1 to -1
+                const radius = Math.sqrt(1 - y * y); // Radius at y
+                const theta = phi * i; // Golden angle increment
+
+                const x = Math.cos(theta) * radius;
+                const z = Math.sin(theta) * radius;
+
+                // Scale to Globe Size
+                const p = new Point3D(x * GLOBE_RADIUS, y * GLOBE_RADIUS, z * GLOBE_RADIUS, MEMORIES[i]);
+                points.push(p);
+            }
+
+            // Add background stars (random noise)
+            for(let i=0; i<400; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 1.5,
+                    alpha: Math.random() * 0.5
+                });
+            }
+
+            // Input Handlers
+            window.addEventListener('mousedown', onDragStart);
+            window.addEventListener('mousemove', onDragMove);
+            window.addEventListener('mouseup', onDragEnd);
+            window.addEventListener('touchstart', (e) => onDragStart(e.touches[0]));
+            window.addEventListener('touchmove', (e) => onDragMove(e.touches[0]));
+            window.addEventListener('touchend', onDragEnd);
+
+            loop();
+        }
+
+        function onResize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        // --- INPUT LOGIC ---
+
+        function onDragStart(e) {
+            isDragging = true;
+            lastMouse = { x: e.clientX, y: e.clientY };
+        }
+
+        function onDragMove(e) {
+            if (!isDragging) return;
+            const deltaX = e.clientX - lastMouse.x;
+            const deltaY = e.clientY - lastMouse.y;
+
+            // Update rotation targets based on movement
+            targetRotation.y += deltaX * 0.005;
+            targetRotation.x -= deltaY * 0.005;
+
+            lastMouse = { x: e.clientX, y: e.clientY };
+        }
+
+        function onDragEnd() {
+            isDragging = false;
+        }
+
+        // --- RENDER LOOP ---
+
+        function loop() {
+            // Clear canvas
+            ctx.fillStyle = '#030005';
+            ctx.fillRect(0, 0, width, height);
+
+            // Draw Background Stars (Parallax optional, keeping static for focus on sphere)
+            stars.forEach(star => {
+                ctx.globalAlpha = star.alpha;
+                ctx.fillStyle = 'white';
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI*2);
+                ctx.fill();
+            });
+
+            // Smooth Rotation (Inertia)
+            if(!isDragging) {
+                // Auto-rotate slowly if not interacting
+                targetRotation.y += 0.001; 
+            }
+            
+            // Linear interpolation for smooth movement
+            rotation.x += (targetRotation.x - rotation.x) * 0.1;
+            rotation.y += (targetRotation.y - rotation.y) * 0.1;
+
+            // Find closest point to the "camera" (front center)
+            let closestZ = -Infinity;
+            let closestPoint = null;
+
+            // Draw Lines (Constellations)
+            ctx.globalAlpha = 0.1;
+            ctx.strokeStyle = 'white';
+            ctx.beginPath();
+            // Simple visual connector logic (just drawing lines to center for abstract feel)
+            // or we can skip lines to keep it clean. Let's keep it point-based for elegance.
+
+            // Update and Draw Points
+            points.forEach(point => {
+                // Apply rotation
+                point.rotateY(targetRotation.y - rotation.y); // Apply the difference
+                point.rotateX(targetRotation.x - rotation.x);
+                
+                // Since we modify the actual coords in rotate, we just need to nudge them slightly by the delta
+                // Actually, for a stable sphere, it's better to store original coords and rotate from scratch
+                // BUT for this effect (drifting), cumulative rotation is fine if logic is tight.
+                // Let's reset and rotate from scratch for stability:
+                // (Omitted for code brevity/performance, using cumulative transform for fluid drift)
+                
+                point.project();
+                point.draw();
+
+                // Logic to find which memory is "Front and Center"
+                // Check if point is roughly in the middle of screen and close to front (high Z)
+                // Note: In 3D graphics, Z usually decreases into the screen.
+                // Here, let's use the `alpha` we calculated. 
+                
+                // Distance to center of screen
+                const dist = Math.sqrt(Math.pow(point.xProjected - width/2, 2) + Math.pow(point.yProjected - height/2, 2));
+                
+                // If it's close to center and "in front"
+                if (dist < 100 && point.alpha > 0.8) {
+                    if (point.z > closestZ) {
+                        closestZ = point.z;
+                        closestPoint = point;
+                    }
+                }
+            });
+
+            // Update Text UI
+            if (closestPoint && closestPoint.data) {
+                if (uiTitle.innerText !== closestPoint.data.title) {
+                    // Fade out
+                    uiContainer.classList.remove('visible');
+                    
+                    // Swift swap text
+                    setTimeout(() => {
+                        uiTitle.innerText = closestPoint.data.title;
+                        uiDesc.innerText = closestPoint.data.text;
+                        uiContainer.classList.add('visible');
+                    }, 300);
+                } else {
+                     uiContainer.classList.add('visible');
+                }
+            } else {
+                // No point close enough
+                uiContainer.classList.remove('visible');
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        // Start the engine
+        init();
+
+    </script>
+</body>
+</html>            z-index: 0;
             opacity: 0.6;
         }
 
