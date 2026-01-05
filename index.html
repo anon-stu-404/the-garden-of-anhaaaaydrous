@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Garden of Anhaaaaydrous</title>
+    <style>
+        /* --- LEGENDARY CSS ARCHITECTURE --- */
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,400&family=Montserrat:wght@200;400&display=swap');
+
+        :root {
+            --bg-void: #050208;
+            --heart-color: #e31b6d;
+            --petal-color: #ffb7b2;
+            --accent-gold: #ffd700;
+            --text-main: #f0f0f0;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-main);
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            cursor: crosshair; /* Artistic feel */
+        }
+
+        /* --- THE CANVAS LAYERS --- */
+        #cosmos-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        #ui-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* --- THE FLOWER ENGINE UI --- */
+        .garden-center {
+            position: relative;
+            width: 0;
+            height: 0;
+            transform-style: preserve-3d;
+            animation: breathe 5s infinite ease-in-out;
+        }
+
+        .petal {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(2px);
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.1);
+        }
+
+        .petal:hover {
+            transform: scale(1.5) !important;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 30px var(--heart-color);
+            z-index: 100;
+        }
+
+        .petal.visited {
+            background: rgba(227, 27, 109, 0.3);
+            border-color: var(--heart-color);
+        }
+
+        /* --- THE MESSAGE MODAL --- */
+        #message-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        #message-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .card {
+            width: 90%;
+            max-width: 500px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 3rem;
+            border-radius: 30px;
+            text-align: center;
+            transform: translateY(50px);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #message-overlay.active .card {
+            transform: translateY(0);
+        }
+
+        .card h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 2rem;
+            color: var(--petal-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .card p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #ddd;
+            margin-bottom: 2rem;
+        }
+
+        .card-decoration {
+            position: absolute;
+            top: -50px; left: -50px;
+            width: 100px; height: 100px;
+            background: radial-gradient(circle, var(--heart-color) 0%, transparent 70%);
+            opacity: 0.2;
+            filter: blur(20px);
+        }
+
+        button.close-btn {
+            background: transparent;
+            border: 1px solid var(--text-main);
+            color: var(--text-main);
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.8rem;
+        }
+
+        button.close-btn:hover {
+            background: var(--text-main);
+            color: var(--bg-void);
+        }
+
+        /* --- THE CINEMATIC INTRO --- */
+        #intro-screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1.5s ease-out;
+        }
+
+        .intro-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            opacity: 0;
+            animation: fadeInOut 4s forwards;
+            background: linear-gradient(to right, #fff, #ffb7b2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- PROGRESS BAR --- */
+        .progress-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            text-align: center;
+        }
+        .progress-text {
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+        .progress-bar {
+            width: 200px;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--heart-color);
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--heart-color);
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(10px); }
+            40% { opacity: 1; transform: translateY(0); }
+            80% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-10px); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <div class="intro-text">For Anhaaaaydrous...</div>
+    </div>
+
+    <canvas id="cosmos-canvas"></canvas>
+
+    <div id="ui-container">
+        <div class="garden-center" id="garden">
+            </div>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-text">EXPLORING THE GARDEN <span id="counter">0</span>/<span id="total">0</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="fill"></div></div>
+    </div>
+
+    <div id="message-overlay">
+        <div class="card">
+            <div class="card-decoration"></div>
+            <h2 id="card-title">Title</h2>
+            <p id="card-body">Message content goes here.</p>
+            <button class="close-btn" onclick="closeCard()">Keep this in my heart</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * PROJECT: GARDEN OF ETERNAL INSTANTS
+         * AUTHOR: Half Manush
+         * RECIPIENT: Anhaaaaydrous
+         * * LOGIC:
+         * 1. Procedural Flower Generation using Phyllotaxis (Golden Ratio).
+         * 2. Starfield physics background.
+         * 3. Progression system unlocking a final secret message.
+         */
+
+        // --- DATA: THE HEART OF THE SYSTEM ---
+        // Half Manush, add more items here to make the garden bigger!
+        const LOVE_DATA = [
+            { type: "Trait", text: "The way your eyes light up when you talk about things you love." },
+            { type: "Memory", text: "That one time we laughed so hard time stopped." },
+            { type: "Fact", text: "Scientific fact: My world revolves around Anhaaaaydrous." },
+            { type: "Promise", text: "I will always be the one cheering loudest for you." },
+            { type: "Observation", text: "You have a kindness that this world desperately needs." },
+            { type: "Secret", text: "Sometimes I look at my phone just hoping for your name to appear." },
+            { type: "Future", text: "I can't wait to see all the amazing things you'll achieve." },
+            { type: "Silly", text: "Even your weird quirks are my favorite things." },
+            { type: "Deep", text: "You make the chaos of life feel like a melody." },
+            { type: "Trait", text: "Your smile isn't just a curve, it's a lighthouse." },
+            { type: "Memory", text: "Every notification from you is a dopamine hit." },
+            { type: "Fact", text: "You are my favorite notification." },
+            { type: "Vibe", text: "Your energy is my battery charger." },
+            { type: "Appreciation", text: "Thank you for simply existing as you." },
+            { type: "Wish", text: "I hope today treats you as gently as you treat others." },
+            { type: "Confession", text: "I wrote this code, but you wrote the feelings inside it." },
+            { type: "Silly", text: "If you were a line of code, you'd be the one that fixes everything." },
+            { type: "Deep", text: "In a universe of randomness, meeting you feels like destiny." },
+            { type: "Forever", text: "Just random love. No occasion needed." },
+            { type: "Truth", text: "You are the best glitch in my matrix." }
+        ];
+
+        const FINAL_MESSAGE = {
+            title: "The Garden is Yours",
+            text: "Anhaaaaydrous, I built this digital garden because ordinary words aren't enough. Every dot of light, every line of code represents a thought of you. You are the muse, the logic, and the beauty behind it all. <br><br>Keep smiling.<br><br>- Half Manush"
+        };
+
+        // --- CONFIG ---
+        const CONFIG = {
+            petalCount: LOVE_DATA.length,
+            goldenAngle: 137.508, // The angle nature uses for petals
+            spread: 18, // Distance between petals
+            starCount: 200
+        };
+
+        const STATE = {
+            visited: new Set(),
+            unlockedFinal: false
+        };
+
+        // --- DOM ELEMENTS ---
+        const garden = document.getElementById('garden');
+        const overlay = document.getElementById('message-overlay');
+        const titleEl = document.getElementById('card-title');
+        const bodyEl = document.getElementById('card-body');
+        const counterEl = document.getElementById('counter');
+        const totalEl = document.getElementById('total');
+        const fillEl = document.getElementById('fill');
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            initCosmos();
+            generateGarden();
+            
+            // Intro Sequence
+            setTimeout(() => {
+                document.getElementById('intro-screen').style.opacity = 0;
+                setTimeout(() => {
+                    document.getElementById('intro-screen').style.display = 'none';
+                    introAnimation();
+                }, 1500);
+            }, 3500);
+        };
+
+        // --- GARDEN GENERATION (PHYLLOTAXIS) ---
+        function generateGarden() {
+            totalEl.innerText = CONFIG.petalCount;
+            
+            LOVE_DATA.forEach((data, index) => {
+                const petal = document.createElement('div');
+                petal.classList.add('petal');
+                petal.dataset.index = index;
+                
+                // Mathematics of Nature
+                const angle = index * CONFIG.goldenAngle * (Math.PI / 180);
+                const radius = CONFIG.spread * Math.sqrt(index);
+                
+                const x = radius * Math.cos(angle);
+                const y = radius * Math.sin(angle);
+                
+                // Initial state (imploded)
+                petal.style.transform = `translate(0px, 0px) scale(0)`;
+                petal.dataset.tx = x;
+                petal.dataset.ty = y;
+                
+                // Color variation
+                const hue = 330 + (index * 2); // Variations of pink/red
+                petal.style.backgroundColor = `hsla(${hue}, 70%, 60%, 0.15)`;
+                petal.style.borderColor = `hsla(${hue}, 80%, 70%, 0.3)`;
+
+                petal.onclick = () => openCard(index);
+                
+                garden.appendChild(petal);
+            });
+        }
+
+        function introAnimation() {
+            const petals = document.querySelectorAll('.petal');
+            petals.forEach((petal, i) => {
+                setTimeout(() => {
+                    const tx = petal.dataset.tx;
+                    const ty = petal.dataset.ty;
+                    petal.style.transform = `translate(${tx}px, ${ty}px) scale(1)`;
+                }, i * 50); // Ripple effect
+            });
+        }
+
+        // --- INTERACTION LOGIC ---
+        function openCard(index) {
+            const data = LOVE_DATA[index];
+            const petal = document.querySelector(`.petal[data-index='${index}']`);
+            
+            // Mark as visited
+            if (!STATE.visited.has(index)) {
+                STATE.visited.add(index);
+                petal.classList.add('visited');
+                updateProgress();
+            }
+
+            // Populate Card
+            titleEl.innerText = data.type;
+            bodyEl.innerText = data.text;
+            
+            // Show Overlay
+            overlay.classList.add('active');
+        }
+
+        function closeCard() {
+            overlay.classList.remove('active');
+            
+            // Check for endgame
+            if (STATE.visited.size === CONFIG.petalCount && !STATE.unlockedFinal) {
+                setTimeout(triggerEndgame, 1000);
+            }
+        }
+
+        function updateProgress() {
+            const count = STATE.visited.size;
+            counterEl.innerText = count;
+            const pct = (count / CONFIG.petalCount) * 100;
+            fillEl.style.width = `${pct}%`;
+        }
+
+        function triggerEndgame() {
+            STATE.unlockedFinal = true;
+            titleEl.innerText = FINAL_MESSAGE.title;
+            bodyEl.innerHTML = FINAL_MESSAGE.text;
+            titleEl.style.color = "#ffd700"; // Gold
+            overlay.classList.add('active');
+            
+            // Celebration effect in background
+            startFireworks();
+        }
+
+        // --- COSMOS BACKGROUND (CANVAS) ---
+        const canvas = document.getElementById('cosmos-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let stars = [];
+
+        function initCosmos() {
+            resize();
+            window.addEventListener('resize', resize);
+            
+            for(let i=0; i<CONFIG.starCount; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 2,
+                    blinkSpeed: Math.random() * 0.05 + 0.01,
+                    alpha: Math.random(),
+                    direction: Math.random() > 0.5 ? 1 : -1
+                });
+            }
+            animateCosmos();
+        }
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        function animateCosmos() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = "#fff";
+
+            stars.forEach(star => {
+                star.alpha += star.blinkSpeed * star.direction;
+                if (star.alpha >= 1 || star.alpha <= 0.2) star.direction *= -1;
+                
+                ctx.globalAlpha = star.alpha;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(animateCosmos);
+        }
+
+        function startFireworks() {
+            // A simple burst of color for the finale
+            // Modifying the cosmos animation to be faster and colorful
+            stars.forEach(star => {
+                star.blinkSpeed = 0.2;
+                ctx.fillStyle = `hsl(${Math.random() * 360}, 100%, 70%)`;
+            });
+        }
+
+    </script>
+</body>
+</html>
